@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to Binary Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="bg-slate-800 text-white p-8 rounded-xl shadow-2xl w-full max-w-2xl">
+        <h1 class="text-3xl font-bold mb-6 text-center text-blue-400">Text to Binary Converter</h1>
+
+        <!-- Input Section -->
+        <div class="mb-6">
+            <label for="inputText" class="block text-sm font-medium mb-2 text-slate-300">Enter your sentence here:</label>
+            <textarea
+                id="inputText"
+                rows="5"
+                class="block p-4 w-full text-sm text-slate-100 bg-slate-700 rounded-lg border border-slate-600 focus:ring-blue-500 focus:border-blue-500 placeholder-slate-400 focus:outline-none transition duration-300 ease-in-out"
+                placeholder="e.g., Hello, world! This is my first text. 123"
+            ></textarea>
+        </div>
+
+        <!-- Conversion Buttons -->
+        <div class="flex flex-col sm:flex-row justify-center gap-4 mb-6">
+            <button
+                onclick="convertToBinary()"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300"
+            >
+                Convert to Binary
+            </button>
+            <button
+                onclick="convertToText()"
+                class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300"
+            >
+                Convert to Text
+            </button>
+        </div>
+
+        <!-- Output Section -->
+        <div>
+            <label for="outputBinary" class="block text-sm font-medium mb-2 text-slate-300">Binary Code:</label>
+            <textarea
+                id="outputBinary"
+                rows="5"
+                class="block p-4 w-full text-sm text-slate-100 bg-slate-700 rounded-lg border border-slate-600 read-only:cursor-not-allowed placeholder-slate-400"
+                placeholder="The binary code will appear here."
+                readonly
+            ></textarea>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Converts a given text string into its binary representation.
+         * Each character is converted to its 8-bit binary code, separated by a space.
+         */
+        function convertToBinary() {
+            const inputTextarea = document.getElementById('inputText');
+            const outputTextarea = document.getElementById('outputBinary');
+            const text = inputTextarea.value;
+            let binaryOutput = '';
+
+            if (text === '') {
+                outputTextarea.value = '';
+                return;
+            }
+
+            for (let i = 0; i < text.length; i++) {
+                const charCode = text.charCodeAt(i);
+                let binaryString = charCode.toString(2);
+                while (binaryString.length < 8) {
+                    binaryString = '0' + binaryString;
+                }
+                binaryOutput += binaryString;
+                if (i < text.length - 1) {
+                    binaryOutput += ' ';
+                }
+            }
+            outputTextarea.value = binaryOutput;
+        }
+
+        /**
+         * Converts a binary string back to a regular text string.
+         * Assumes binary codes are 8-bit and separated by spaces.
+         */
+        function convertToText() {
+            const outputTextarea = document.getElementById('outputBinary');
+            const inputTextarea = document.getElementById('inputText');
+            const binaryInput = outputTextarea.value.trim();
+            if (binaryInput === '') {
+                inputTextarea.value = '';
+                return;
+            }
+
+            const binaryCodes = binaryInput.split(' ');
+            let textOutput = '';
+            
+            try {
+                for (let i = 0; i < binaryCodes.length; i++) {
+                    const binary = binaryCodes[i];
+                    if (binary.length !== 8) {
+                        throw new Error('Invalid binary format. Please use 8-bit codes separated by spaces.');
+                    }
+                    const charCode = parseInt(binary, 2);
+                    textOutput += String.fromCharCode(charCode);
+                }
+                inputTextarea.value = textOutput;
+            } catch (error) {
+                inputTextarea.value = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
